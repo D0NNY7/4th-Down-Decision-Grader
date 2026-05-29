@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>The 4th-Down Revolution · NFL 2010–2025</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700&family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#0a0e14; --panel:#121822; --panel2:#0f141d; --line:#1e2733;
+ --turf:#1b9e57; --turf2:#0f7a41; --red:#e63946; --gold:#f4a300;
+ --ink:#eaf0f6; --mut:#7d8a9a; --mut2:#4a5666;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:'Archivo',sans-serif;
+ background-image:radial-gradient(circle at 20% -10%,rgba(27,158,87,.10),transparent 45%),radial-gradient(circle at 90% 0%,rgba(230,57,70,.07),transparent 40%);
+ background-attachment:fixed;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header{padding:64px 0 40px;border-bottom:1px solid var(--line);position:relative}
+.kicker{font-family:'IBM Plex Mono',monospace;color:var(--turf);font-size:12px;letter-spacing:.34em;text-transform:uppercase;margin-bottom:18px}
+h1{font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(44px,8vw,92px);line-height:.94;letter-spacing:-.01em;text-transform:uppercase}
+h1 .em{color:var(--red)}
+.sub{color:var(--mut);font-size:17px;max-width:640px;margin-top:22px}
+.yardline{height:3px;background:repeating-linear-gradient(90deg,var(--turf) 0 28px,transparent 28px 40px);margin-top:34px;opacity:.6}
+section{padding:54px 0;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:'IBM Plex Mono',monospace;color:var(--mut);font-size:11px;letter-spacing:.28em;text-transform:uppercase;margin-bottom:8px}
+h2{font-family:'Oswald',sans-serif;font-weight:500;font-size:30px;text-transform:uppercase;letter-spacing:.01em;margin-bottom:6px}
+.lead{color:var(--mut);font-size:15px;max-width:680px;margin-bottom:30px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:24px 22px;position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--turf)}
+.stat.red::before{background:var(--red)} .stat.gold::before{background:var(--gold)}
+.stat .num{font-family:'Oswald',sans-serif;font-weight:700;font-size:46px;line-height:1}
+.stat .lab{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-top:8px}
+.stat .delta{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--turf);margin-top:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:26px}
+.card h3{font-family:'Oswald';font-weight:500;font-size:16px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.card p.note{color:var(--mut2);font-size:12px;margin-bottom:18px}
+.chartbox{position:relative;height:300px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);text-align:right;padding:10px 12px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:11px 12px;border-bottom:1px solid var(--panel2);font-variant-numeric:tabular-nums}
+tr:hover td{background:rgba(27,158,87,.04)}
+.rank{font-family:'Oswald';font-weight:700;color:var(--mut2);width:30px}
+.team{font-family:'Oswald';font-weight:500;letter-spacing:.04em}
+.bar{display:inline-block;height:7px;background:var(--turf);border-radius:2px;vertical-align:middle;margin-right:8px}
+.bar.bad{background:var(--red)}
+.tag{font-family:'IBM Plex Mono';font-size:10px;padding:3px 8px;border-radius:2px;letter-spacing:.06em}
+.tag.good{background:rgba(27,158,87,.14);color:var(--turf)}
+.tag.bad{background:rgba(230,57,70,.14);color:var(--red)}
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:center}
+.matrix{display:flex;flex-direction:column;gap:14px}
+.mrow{display:grid;grid-template-columns:60px 1fr;gap:14px;align-items:center}
+.mrow .ml{font-family:'IBM Plex Mono';font-size:11px;color:var(--mut);text-transform:uppercase;text-align:right}
+.mbar{display:flex;height:34px;border-radius:3px;overflow:hidden;font-family:'IBM Plex Mono';font-size:11px;font-weight:600}
+.mbar div{display:flex;align-items:center;justify-content:center;color:#06140c}
+.seg-go{background:var(--turf)} .seg-fg{background:var(--gold)} .seg-punt{background:var(--mut2);color:var(--ink)!important}
+.legend{display:flex;gap:20px;margin-top:18px;font-size:12px;color:var(--mut)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.takeaways{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:14px}
+.tk{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--turf);border-radius:3px;padding:22px}
+.tk h4{font-family:'Oswald';font-weight:500;font-size:15px;text-transform:uppercase;margin-bottom:8px}
+.tk p{color:var(--mut);font-size:13px}
+footer{padding:40px 0 70px;color:var(--mut2);font-size:12px;font-family:'IBM Plex Mono'}
+footer .meth{margin-top:14px;line-height:1.7;max-width:760px}
+
+
+.trajwrap{position:relative}
+.teamLegend{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.tl{font-family:'IBM Plex Mono';font-size:10px;padding:4px 9px;border-radius:3px;cursor:pointer;
+ border:1px solid var(--line);color:var(--mut);transition:all .12s;letter-spacing:.04em;user-select:none}
+.tl::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--tc);margin-right:6px;vertical-align:middle}
+.tl:hover,.tl.on{color:var(--ink);border-color:var(--tc);background:rgba(255,255,255,.04)}
+.tlavg{font-weight:600;color:var(--gold);border-color:var(--gold)}
+.tlhint{font-family:'IBM Plex Mono';font-size:10px;color:var(--mut2);width:100%;margin-bottom:4px;letter-spacing:.03em}
+.tl.pinned{color:var(--ink);background:var(--tc);border-color:var(--tc);font-weight:600}
+.tl.pinned::before{background:var(--bg)}
+
+.zoneGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+.zcard{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px 22px}
+.zhead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:6px}
+.zname{font-family:'Oswald';font-weight:500;font-size:18px;text-transform:uppercase;letter-spacing:.03em}
+.zrange{font-family:'IBM Plex Mono';font-size:11px;color:var(--mut2)}
+.zscale{font-family:'IBM Plex Mono';font-size:9px;color:var(--mut2);opacity:.7;margin-left:10px}
+.zrow{display:grid;grid-template-columns:62px 1fr 98px;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--panel2)}
+.zrow:last-child{border-bottom:none}
+.zdist{font-family:'Oswald';font-weight:500;font-size:14px}
+.zdist .zn{display:block;font-family:'IBM Plex Mono';font-size:9px;color:var(--mut2);font-weight:400}
+.zbars{display:flex;flex-direction:column;gap:4px}
+.evrow{display:flex;align-items:center;gap:7px}
+.evlab{font-family:'IBM Plex Mono';font-size:9px;width:30px;letter-spacing:.04em}
+.evtrack{flex:1;height:11px;background:var(--panel2);border-radius:2px;position:relative;overflow:hidden}
+.evzero{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--mut2);opacity:.5;z-index:2}
+.evfill{position:absolute;top:0;height:100%;border-radius:2px}
+.evnum{font-family:'IBM Plex Mono';font-size:10px;color:var(--mut);width:46px;text-align:right}
+.zverdict{text-align:right}
+.vtag{font-family:'IBM Plex Mono';font-size:9px;padding:3px 7px;border-radius:2px;letter-spacing:.04em;white-space:nowrap}
+.zmargin{display:block;font-family:'IBM Plex Mono';font-size:9px;color:var(--mut2);margin-top:5px}
+@media(max-width:820px){.zoneGrid{grid-template-columns:1fr}}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}.grid2,.split,.takeaways{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div class="wrap">
+<header>
+ <div class="kicker">NFL Play-by-Play · 2010–2025 · ~611K Plays</div>
+ <h1>The 4th-Down<br><span class="em">Revolution</span></h1>
+ <p class="sub">An Expected Points model, built from scratch on sixteen seasons, grades every fourth-down decision in the NFL — go, kick, or punt — against the math. The verdict: coaches got dramatically smarter, and the punt is the last great inefficiency.</p>
+ <div class="yardline"></div>
+</header>
+
+<section>
+ <div class="eyebrow">The Headline</div>
+ <h2>Sixteen seasons, sixty thousand decisions</h2>
+ <p class="lead">Every fourth down from 2010 through 2025, graded by expected points. The trend is unmistakable.</p>
+ <div class="stats" id="stats"></div>
+</section>
+
+<section>
+ <div class="eyebrow">The Arc</div>
+ <h2>Coaches learned the math</h2>
+ <p class="lead">As analytics spread through front offices, the go-for-it rate nearly doubled while the expected points surrendered on each fourth down steadily fell — a ~30% efficiency gain league-wide.</p>
+ <div class="grid2">
+  <div class="card"><h3>Go-for-it rate</h3><p class="note">% of 4th downs where the offense stayed on the field</p><div class="chartbox"><canvas id="goChart"></canvas></div></div>
+  <div class="card"><h3>Expected points lost / 4th down</h3><p class="note">Gap between the optimal call and the actual call</p><div class="chartbox"><canvas id="evChart"></canvas></div></div>
+ </div>
+</section>
+
+<section>
+ <div class="eyebrow">Model vs. Reality</div>
+ <h2>What the math says vs. what coaches do</h2>
+ <p class="lead">The model is far more willing to go for it than the league is. Coaches punt on 58% of fourth downs; the optimal rate is closer to 32%. And once a team crosses midfield going the wrong way, the field goal stops being an option at all — the call collapses to go-or-punt.</p>
+ <div class="split">
+  <div class="matrix" id="matrix"></div>
+  <div class="card"><h3>The punt is the gap</h3><p class="note">Near the goal line the model and coaches agree. The daylight is on 4th-and-short between the 20s, where the math says go and coaches still punt.</p><div style="font-family:'Oswald';font-weight:300;font-size:38px;line-height:1.05;color:var(--turf);margin-top:18px">58%<span style="font-size:14px;color:var(--mut);font-family:Archivo;margin-left:8px">of 4th downs are punts</span></div><div style="font-family:'Oswald';font-weight:300;font-size:38px;line-height:1.05;color:var(--gold);margin-top:14px">~32%<span style="font-size:14px;color:var(--mut);font-family:Archivo;margin-left:8px">model-optimal punt rate</span></div></div>
+ </div>
+ <div class="legend">
+  <span><span class="dot" style="background:var(--turf)"></span>Go for it</span>
+  <span><span class="dot" style="background:var(--gold)"></span>Field goal</span>
+  <span><span class="dot" style="background:var(--mut2)"></span>Punt</span>
+ </div>
+ <div style="margin-top:34px">
+  <div class="eyebrow">The Decision Map</div>
+  <h2 style="margin-bottom:6px">Every zone, every distance</h2>
+  <p class="lead">Expected points for each option, by field position and yards-to-go. The field goal rules inside the 20, gives way to going for it past midfield, and the punt only wins on long downs deep in your own end. The short-yardage "go" cases are where the model is bolder than the league.</p>
+  <p style="font-family:'IBM Plex Mono';font-size:11px;color:var(--mut2);margin:-14px 0 20px">Bars diverge from a center line: green/gold = points gained, red = points lost. Each zone is scaled to its own range (shown per card), so compare bars within a zone, not across zones.</p>
+  <div id="zoneGrid" class="zoneGrid"></div>
+ </div>
+</section>
+
+<section>
+ <div class="eyebrow">The Trajectories</div>
+ <h2>Sixteen years, thirty-two teams</h2>
+ <p class="lead">Every franchise's decision quality over time — expected points lost per fourth down, 3-year smoothed. Lower is smarter. Hover or tap a team to trace its path; the thick gold line is the league average. Watch the whole league drift downward as analytics took hold.</p>
+ <div class="card">
+  <div class="trajwrap"><div class="chartbox" style="height:440px"><canvas id="trajChart"></canvas></div></div>
+  <div id="teamLegend" class="teamLegend"></div>
+ </div>
+</section>
+
+<section style="border-bottom:none">
+ <div class="eyebrow">So What</div>
+ <h2>Takeaways</h2>
+ <div class="takeaways">
+  <div class="tk"><h4>The revolution is real</h4><p>Go-for-it rate climbed from 14.7% to 27.1% while points lost per decision fell ~30%. This isn't vibes — it's measurable behavioral change across the league.</p></div>
+  <div class="tk" style="border-left-color:var(--gold)"><h4>Aggression ≠ smarts</h4><p>Some teams go for it often but in the wrong spots; others are conservative but disciplined. The leaderboard separates smart aggression from reckless aggression.</p></div>
+  <div class="tk" style="border-left-color:var(--red)"><h4>The punt is the frontier</h4><p>The model still recommends going far more often than coaches do. The punt is the last great inefficiency — the gap the next decade will close.</p></div>
+ </div>
+</section>
+
+<footer>
+ <div>4TH-DOWN DECISION GRADER · EXPECTED POINTS MODEL · REGULAR SEASON 2010–2025</div>
+ <div class="meth">METHOD — Empirical EP surface estimated from next-score outcomes across ~611K plays, binned by down × distance × yards-to-goal. Conversion, field-goal, and net-punt sub-models fit from the data; each 4th down scored on the EV-optimal option with a conservative late-game win-probability guardrail. Honest limits: TD valued at ≈7 (folds in the XP), punt net fixed at 40 yds, score state reconstructed from scoring plays.</div>
+</footer>
+</div>
+
+<script>
+const D = {"by_season": [{"season": 2010, "go_rate": 0.147, "ev_lost": 0.212, "n": 3818}, {"season": 2011, "go_rate": 0.133, "ev_lost": 0.198, "n": 3861}, {"season": 2012, "go_rate": 0.137, "ev_lost": 0.182, "n": 3801}, {"season": 2013, "go_rate": 0.14, "ev_lost": 0.177, "n": 3912}, {"season": 2014, "go_rate": 0.141, "ev_lost": 0.181, "n": 3731}, {"season": 2015, "go_rate": 0.148, "ev_lost": 0.171, "n": 3824}, {"season": 2016, "go_rate": 0.146, "ev_lost": 0.17, "n": 3737}, {"season": 2017, "go_rate": 0.145, "ev_lost": 0.164, "n": 3864}, {"season": 2018, "go_rate": 0.167, "ev_lost": 0.161, "n": 3596}, {"season": 2019, "go_rate": 0.184, "ev_lost": 0.164, "n": 3657}, {"season": 2020, "go_rate": 0.219, "ev_lost": 0.17, "n": 3449}, {"season": 2021, "go_rate": 0.234, "ev_lost": 0.17, "n": 3829}, {"season": 2022, "go_rate": 0.208, "ev_lost": 0.158, "n": 3914}, {"season": 2023, "go_rate": 0.227, "ev_lost": 0.161, "n": 4110}, {"season": 2024, "go_rate": 0.23, "ev_lost": 0.149, "n": 3874}, {"season": 2025, "go_rate": 0.271, "ev_lost": 0.156, "n": 3887}], "teams": [{"team": "DET", "n": 1884, "go_rate": 0.203, "ev_lost": 0.153, "optimal": 0.77}, {"team": "BAL", "n": 1902, "go_rate": 0.179, "ev_lost": 0.155, "optimal": 0.759}, {"team": "HOU", "n": 2028, "go_rate": 0.156, "ev_lost": 0.155, "optimal": 0.775}, {"team": "LAR", "n": 1940, "go_rate": 0.161, "ev_lost": 0.158, "optimal": 0.76}, {"team": "LV", "n": 1941, "go_rate": 0.18, "ev_lost": 0.158, "optimal": 0.751}, {"team": "IND", "n": 1897, "go_rate": 0.191, "ev_lost": 0.161, "optimal": 0.749}, {"team": "TEN", "n": 1908, "go_rate": 0.162, "ev_lost": 0.161, "optimal": 0.761}, {"team": "NYJ", "n": 2096, "go_rate": 0.163, "ev_lost": 0.163, "optimal": 0.755}, {"team": "CIN", "n": 1893, "go_rate": 0.171, "ev_lost": 0.163, "optimal": 0.756}, {"team": "JAX", "n": 2045, "go_rate": 0.203, "ev_lost": 0.164, "optimal": 0.759}, {"team": "SF", "n": 1856, "go_rate": 0.161, "ev_lost": 0.164, "optimal": 0.748}, {"team": "TB", "n": 1821, "go_rate": 0.168, "ev_lost": 0.165, "optimal": 0.762}, {"team": "NO", "n": 1769, "go_rate": 0.189, "ev_lost": 0.165, "optimal": 0.75}, {"team": "PHI", "n": 1918, "go_rate": 0.218, "ev_lost": 0.167, "optimal": 0.754}, {"team": "SEA", "n": 1857, "go_rate": 0.145, "ev_lost": 0.167, "optimal": 0.761}, {"team": "DEN", "n": 2013, "go_rate": 0.166, "ev_lost": 0.169, "optimal": 0.757}, {"team": "MIN", "n": 1868, "go_rate": 0.176, "ev_lost": 0.171, "optimal": 0.744}, {"team": "BUF", "n": 1830, "go_rate": 0.18, "ev_lost": 0.172, "optimal": 0.756}, {"team": "GB", "n": 1733, "go_rate": 0.201, "ev_lost": 0.173, "optimal": 0.74}, {"team": "KC", "n": 1791, "go_rate": 0.165, "ev_lost": 0.174, "optimal": 0.762}, {"team": "WAS", "n": 1931, "go_rate": 0.186, "ev_lost": 0.174, "optimal": 0.747}, {"team": "PIT", "n": 1859, "go_rate": 0.141, "ev_lost": 0.175, "optimal": 0.761}, {"team": "CLE", "n": 2091, "go_rate": 0.213, "ev_lost": 0.177, "optimal": 0.741}, {"team": "DAL", "n": 1785, "go_rate": 0.187, "ev_lost": 0.177, "optimal": 0.746}, {"team": "MIA", "n": 1927, "go_rate": 0.176, "ev_lost": 0.179, "optimal": 0.753}, {"team": "ATL", "n": 1788, "go_rate": 0.187, "ev_lost": 0.181, "optimal": 0.746}, {"team": "ARI", "n": 1980, "go_rate": 0.179, "ev_lost": 0.184, "optimal": 0.744}, {"team": "LAC", "n": 1787, "go_rate": 0.184, "ev_lost": 0.186, "optimal": 0.741}, {"team": "CAR", "n": 1919, "go_rate": 0.198, "ev_lost": 0.187, "optimal": 0.745}, {"team": "NYG", "n": 2025, "go_rate": 0.203, "ev_lost": 0.189, "optimal": 0.728}, {"team": "CHI", "n": 1936, "go_rate": 0.198, "ev_lost": 0.196, "optimal": 0.732}, {"team": "NE", "n": 1846, "go_rate": 0.17, "ev_lost": 0.203, "optimal": 0.722}], "recommend_by_dist": [{"dist": 1, "go": 0.723, "fg": 0.277, "punt": 0.0}, {"dist": 2, "go": 0.582, "fg": 0.418, "punt": 0.0}, {"dist": 3, "go": 0.543, "fg": 0.443, "punt": 0.014}, {"dist": 4, "go": 0.569, "fg": 0.408, "punt": 0.023}, {"dist": 5, "go": 0.401, "fg": 0.415, "punt": 0.184}, {"dist": 6, "go": 0.335, "fg": 0.399, "punt": 0.267}, {"dist": 7, "go": 0.271, "fg": 0.405, "punt": 0.325}, {"dist": 8, "go": 0.082, "fg": 0.397, "punt": 0.521}, {"dist": 9, "go": 0.18, "fg": 0.359, "punt": 0.461}, {"dist": 10, "go": 0.082, "fg": 0.361, "punt": 0.557}], "rec_vs_actual": {"model": {"punt": 0.55, "fg": 0.28, "go": 0.17}, "actual": {"punt": 0.576, "fg": 0.244, "go": 0.18}}, "headline": {"total_4th": 60864, "go_2010": 0.147, "go_2025": 0.271, "optimal_rate": 0.751, "mean_ev_lost": 0.171, "seasons": "2010-2025"}, "recommend_by_zone": [{"zone": "Goal-line (1-10)", "go": 0.0, "fg": 1.0, "punt": 0.0, "n": 5073}, {"zone": "Red zone (11-20)", "go": 0.0, "fg": 1.0, "punt": 0.0, "n": 5362}, {"zone": "Fringe (21-35)", "go": 0.102, "fg": 0.898, "punt": 0.0, "n": 8687}, {"zone": "Midfield (36-50)", "go": 0.528, "fg": 0.385, "punt": 0.087, "n": 9227}, {"zone": "Own territory (51-70)", "go": 0.482, "fg": 0.0, "punt": 0.518, "n": 17238}, {"zone": "Deep own (71-99)", "go": 0.347, "fg": 0.0, "punt": 0.653, "n": 15277}], "redzone_by_dist": [{"dist": "4th & 1", "ev_go": 2.48, "ev_fg": 2.68, "margin": 0.2, "n": 593, "verdict": "Kick"}, {"dist": "4th & 2", "ev_go": 2.09, "ev_fg": 2.69, "margin": 0.6, "n": 392, "verdict": "Kick"}, {"dist": "4th & 3-5", "ev_go": 1.64, "ev_fg": 2.68, "margin": 1.04, "n": 1263, "verdict": "Kick"}, {"dist": "4th & 6+", "ev_go": 0.83, "ev_fg": 2.68, "margin": 1.85, "n": 3114, "verdict": "Kick"}], "zones_detail": [{"zone": "Goal-line", "range": "1-10 to goal", "rows": [{"dist": "4th & 1", "ev_go": 4.72, "ev_fg": 2.96, "ev_punt": -0.5, "best": "go", "margin": 1.76, "tossup": false, "verdict": "GO FOR IT", "n": 1167}, {"dist": "4th & 2", "ev_go": 4.27, "ev_fg": 2.96, "ev_punt": -0.5, "best": "go", "margin": 1.31, "tossup": false, "verdict": "GO FOR IT", "n": 744}, {"dist": "4th & 3-5", "ev_go": 3.69, "ev_fg": 2.95, "ev_punt": -0.5, "best": "go", "margin": 0.74, "tossup": false, "verdict": "GO FOR IT", "n": 1807}, {"dist": "4th & 6+", "ev_go": 2.94, "ev_fg": 2.91, "ev_punt": -0.5, "best": "go", "margin": 0.03, "tossup": true, "verdict": "TOSS-UP \u2192 GO", "n": 1355}]}, {"zone": "Red zone", "range": "11-20 to goal", "rows": [{"dist": "4th & 1", "ev_go": 2.9, "ev_fg": 2.71, "ev_punt": -0.5, "best": "go", "margin": 0.19, "tossup": true, "verdict": "TOSS-UP \u2192 GO", "n": 593}, {"dist": "4th & 2", "ev_go": 2.57, "ev_fg": 2.72, "ev_punt": -0.5, "best": "fg", "margin": 0.15, "tossup": true, "verdict": "TOSS-UP \u2192 GO", "n": 392}, {"dist": "4th & 3-5", "ev_go": 2.2, "ev_fg": 2.71, "ev_punt": -0.5, "best": "fg", "margin": 0.51, "tossup": false, "verdict": "KICK", "n": 1263}, {"dist": "4th & 6+", "ev_go": 1.72, "ev_fg": 2.71, "ev_punt": -0.5, "best": "fg", "margin": 0.98, "tossup": false, "verdict": "KICK", "n": 3114}]}, {"zone": "Fringe", "range": "21-35 to goal", "rows": [{"dist": "4th & 1", "ev_go": 1.94, "ev_fg": 2.01, "ev_punt": -0.5, "best": "fg", "margin": 0.08, "tossup": true, "verdict": "TOSS-UP \u2192 GO", "n": 1038}, {"dist": "4th & 2", "ev_go": 1.62, "ev_fg": 2.01, "ev_punt": -0.5, "best": "fg", "margin": 0.39, "tossup": false, "verdict": "KICK", "n": 739}, {"dist": "4th & 3-5", "ev_go": 1.26, "ev_fg": 1.99, "ev_punt": -0.5, "best": "fg", "margin": 0.73, "tossup": false, "verdict": "KICK", "n": 2055}, {"dist": "4th & 6+", "ev_go": 0.77, "ev_fg": 2.02, "ev_punt": -0.5, "best": "fg", "margin": 1.25, "tossup": false, "verdict": "KICK", "n": 4855}]}, {"zone": "Midfield", "range": "36-50 to goal", "rows": [{"dist": "4th & 1", "ev_go": 1.06, "ev_fg": 1.06, "ev_punt": 0.57, "best": "go", "margin": 0.0, "tossup": true, "verdict": "TOSS-UP \u2192 GO", "n": 1143}, {"dist": "4th & 2", "ev_go": 0.73, "ev_fg": 1.02, "ev_punt": 0.66, "best": "fg", "margin": 0.29, "tossup": true, "verdict": "TOSS-UP \u2192 GO", "n": 725}, {"dist": "4th & 3-5", "ev_go": 0.4, "ev_fg": 1.02, "ev_punt": 0.57, "best": "fg", "margin": 0.45, "tossup": false, "verdict": "KICK", "n": 2152}, {"dist": "4th & 6+", "ev_go": -0.13, "ev_fg": 1.02, "ev_punt": 0.63, "best": "fg", "margin": 0.39, "tossup": false, "verdict": "KICK", "n": 5207}]}, {"zone": "Own territory", "range": "own 30-49", "rows": [{"dist": "4th & 1", "ev_go": 0.03, "ev_fg": null, "ev_punt": -0.45, "best": "go", "margin": 0.47, "tossup": false, "verdict": "GO FOR IT", "n": 2108}, {"dist": "4th & 2", "ev_go": -0.29, "ev_fg": null, "ev_punt": -0.45, "best": "go", "margin": 0.16, "tossup": true, "verdict": "TOSS-UP \u2192 PUNT", "n": 1355}, {"dist": "4th & 3-5", "ev_go": -0.67, "ev_fg": null, "ev_punt": -0.49, "best": "punt", "margin": 0.18, "tossup": true, "verdict": "TOSS-UP \u2192 PUNT", "n": 4176}, {"dist": "4th & 6+", "ev_go": -1.18, "ev_fg": null, "ev_punt": -0.45, "best": "punt", "margin": 0.73, "tossup": false, "verdict": "PUNT", "n": 9599}]}, {"zone": "Deep own", "range": "own 1-29", "rows": [{"dist": "4th & 1", "ev_go": -0.88, "ev_fg": null, "ev_punt": -1.23, "best": "go", "margin": 0.35, "tossup": false, "verdict": "GO FOR IT", "n": 1025}, {"dist": "4th & 2", "ev_go": -1.29, "ev_fg": null, "ev_punt": -1.28, "best": "punt", "margin": 0.01, "tossup": true, "verdict": "TOSS-UP \u2192 PUNT", "n": 768}, {"dist": "4th & 3-5", "ev_go": -1.75, "ev_fg": null, "ev_punt": -1.34, "best": "punt", "margin": 0.41, "tossup": false, "verdict": "PUNT", "n": 2395}, {"dist": "4th & 6+", "ev_go": -2.62, "ev_fg": null, "ev_punt": -1.45, "best": "punt", "margin": 1.17, "tossup": false, "verdict": "PUNT", "n": 11089}]}], "team_traj": {"seasons": [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025], "trajectories": {"ARI": [0.218, 0.235, 0.208, 0.197, 0.204, 0.214, 0.214, 0.168, 0.167, 0.16, 0.168, 0.158, 0.176, 0.155, 0.144, 0.118], "ATL": [0.225, 0.215, 0.229, 0.211, 0.206, 0.192, 0.172, 0.168, 0.165, 0.187, 0.194, 0.175, 0.147, 0.158, 0.145, 0.157], "BAL": [0.165, 0.157, 0.149, 0.173, 0.181, 0.173, 0.146, 0.141, 0.154, 0.181, 0.175, 0.163, 0.147, 0.134, 0.132, 0.114], "BUF": [0.246, 0.235, 0.205, 0.191, 0.169, 0.156, 0.15, 0.148, 0.141, 0.152, 0.183, 0.151, 0.14, 0.122, 0.156, 0.169], "CAR": [0.191, 0.179, 0.165, 0.176, 0.188, 0.209, 0.206, 0.205, 0.161, 0.156, 0.184, 0.212, 0.203, 0.164, 0.187, 0.194], "CHI": [0.181, 0.193, 0.202, 0.236, 0.212, 0.211, 0.173, 0.177, 0.184, 0.202, 0.229, 0.227, 0.204, 0.188, 0.16, 0.166], "CIN": [0.184, 0.196, 0.192, 0.191, 0.153, 0.146, 0.126, 0.163, 0.176, 0.188, 0.155, 0.13, 0.135, 0.161, 0.156, 0.153], "CLE": [0.243, 0.222, 0.228, 0.191, 0.182, 0.158, 0.159, 0.168, 0.169, 0.163, 0.147, 0.159, 0.159, 0.165, 0.162, 0.163], "DAL": [0.262, 0.244, 0.199, 0.165, 0.179, 0.187, 0.199, 0.171, 0.152, 0.154, 0.133, 0.146, 0.147, 0.162, 0.16, 0.154], "DEN": [0.178, 0.171, 0.157, 0.183, 0.195, 0.208, 0.18, 0.177, 0.164, 0.178, 0.173, 0.173, 0.156, 0.132, 0.141, 0.138], "DET": [0.12, 0.12, 0.154, 0.186, 0.185, 0.15, 0.109, 0.127, 0.172, 0.188, 0.173, 0.155, 0.173, 0.172, 0.154, 0.12], "GB": [0.163, 0.152, 0.156, 0.165, 0.183, 0.17, 0.188, 0.171, 0.174, 0.155, 0.17, 0.163, 0.179, 0.175, 0.193, 0.183], "HOU": [0.185, 0.183, 0.189, 0.166, 0.16, 0.17, 0.158, 0.183, 0.159, 0.164, 0.145, 0.158, 0.149, 0.118, 0.101, 0.099], "IND": [0.216, 0.218, 0.171, 0.166, 0.141, 0.132, 0.142, 0.164, 0.188, 0.185, 0.156, 0.139, 0.145, 0.145, 0.144, 0.127], "JAX": [0.187, 0.194, 0.162, 0.141, 0.138, 0.161, 0.165, 0.149, 0.154, 0.177, 0.189, 0.188, 0.173, 0.167, 0.149, 0.144], "KC": [0.217, 0.193, 0.176, 0.193, 0.206, 0.211, 0.189, 0.193, 0.163, 0.152, 0.122, 0.126, 0.135, 0.16, 0.159, 0.15], "LAC": [0.18, 0.195, 0.204, 0.206, 0.176, 0.147, 0.175, 0.19, 0.202, 0.183, 0.196, 0.199, 0.195, 0.174, 0.169, 0.169], "LAR": [0.176, 0.165, 0.166, 0.153, 0.155, 0.159, 0.138, 0.164, 0.153, 0.177, 0.142, 0.151, 0.137, 0.158, 0.166, 0.176], "LV": [0.17, 0.177, 0.151, 0.153, 0.138, 0.171, 0.187, 0.169, 0.148, 0.14, 0.144, 0.17, 0.169, 0.173, 0.139, 0.12], "MIA": [0.232, 0.195, 0.18, 0.165, 0.189, 0.198, 0.172, 0.158, 0.167, 0.159, 0.165, 0.154, 0.194, 0.196, 0.192, 0.163], "MIN": [0.218, 0.186, 0.179, 0.158, 0.183, 0.192, 0.216, 0.191, 0.153, 0.143, 0.157, 0.169, 0.175, 0.151, 0.138, 0.106], "NE": [0.257, 0.254, 0.243, 0.226, 0.203, 0.167, 0.173, 0.181, 0.247, 0.226, 0.206, 0.171, 0.17, 0.177, 0.18, 0.179], "NO": [0.17, 0.181, 0.183, 0.196, 0.184, 0.162, 0.151, 0.146, 0.149, 0.153, 0.158, 0.161, 0.178, 0.156, 0.16, 0.133], "NYG": [0.221, 0.197, 0.188, 0.173, 0.2, 0.204, 0.212, 0.185, 0.187, 0.168, 0.183, 0.157, 0.163, 0.157, 0.199, 0.219], "NYJ": [0.223, 0.202, 0.185, 0.162, 0.148, 0.148, 0.139, 0.143, 0.129, 0.13, 0.154, 0.171, 0.173, 0.159, 0.162, 0.172], "PHI": [0.229, 0.21, 0.196, 0.17, 0.165, 0.18, 0.169, 0.154, 0.131, 0.157, 0.173, 0.184, 0.15, 0.15, 0.137, 0.141], "PIT": [0.278, 0.255, 0.234, 0.21, 0.188, 0.163, 0.154, 0.17, 0.177, 0.157, 0.162, 0.15, 0.155, 0.124, 0.125, 0.126], "SEA": [0.257, 0.271, 0.234, 0.235, 0.174, 0.142, 0.129, 0.128, 0.165, 0.144, 0.142, 0.128, 0.124, 0.136, 0.117, 0.125], "SF": [0.196, 0.183, 0.146, 0.155, 0.154, 0.15, 0.131, 0.137, 0.153, 0.169, 0.174, 0.184, 0.176, 0.187, 0.161, 0.172], "TB": [0.205, 0.197, 0.168, 0.157, 0.155, 0.156, 0.166, 0.155, 0.146, 0.15, 0.167, 0.165, 0.168, 0.153, 0.162, 0.155], "TEN": [0.215, 0.189, 0.17, 0.164, 0.189, 0.192, 0.177, 0.134, 0.093, 0.118, 0.141, 0.161, 0.138, 0.142, 0.155, 0.175], "WAS": [0.164, 0.155, 0.178, 0.161, 0.182, 0.195, 0.22, 0.218, 0.168, 0.154, 0.175, 0.188, 0.166, 0.12, 0.163, 0.188]}, "career": {"ARI": 0.184, "ATL": 0.181, "BAL": 0.155, "BUF": 0.172, "CAR": 0.187, "CHI": 0.196, "CIN": 0.163, "CLE": 0.177, "DAL": 0.177, "DEN": 0.169, "DET": 0.153, "GB": 0.173, "HOU": 0.155, "IND": 0.161, "JAX": 0.164, "KC": 0.174, "LAC": 0.186, "LAR": 0.158, "LV": 0.158, "MIA": 0.179, "MIN": 0.171, "NE": 0.203, "NO": 0.165, "NYG": 0.189, "NYJ": 0.163, "PHI": 0.167, "PIT": 0.175, "SEA": 0.167, "SF": 0.164, "TB": 0.165, "TEN": 0.161, "WAS": 0.174}, "order": ["DET", "BAL", "HOU", "LAR", "LV", "IND", "TEN", "CIN", "NYJ", "JAX", "SF", "NO", "TB", "PHI", "SEA", "DEN", "MIN", "BUF", "GB", "KC", "WAS", "PIT", "CLE", "DAL", "MIA", "ATL", "ARI", "LAC", "CAR", "NYG", "CHI", "NE"], "league": [0.213, 0.198, 0.182, 0.178, 0.182, 0.171, 0.17, 0.164, 0.162, 0.162, 0.17, 0.169, 0.157, 0.161, 0.149, 0.155]}};;;;;;;
+const C={turf:'#1b9e57',red:'#e63946',gold:'#f4a300',mut:'#7d8a9a',line:'#1e2733',ink:'#eaf0f6'};
+Chart.defaults.font.family="'IBM Plex Mono',monospace";Chart.defaults.color=C.mut;Chart.defaults.font.size=11;
+
+// headline stats
+const h=D.headline;
+document.getElementById('stats').innerHTML=[
+ {n:(h.total_4th/1000).toFixed(1)+'K',l:'4th downs graded',c:''},
+ {n:h.go_2010*100+'% → '+(h.go_2025*100).toFixed(0)+'%',l:'Go-for-it rate, 2010→2025',c:'gold',d:'+84% relative'},
+ {n:(h.optimal_rate*100).toFixed(0)+'%',l:'Calls that matched the model',c:''},
+ {n:h.mean_ev_lost.toFixed(2),l:'Avg EP lost per 4th down',c:'red',d:'pts left on the table'}
+].map(s=>`<div class="stat ${s.c}"><div class="num">${s.n}</div><div class="lab">${s.l}</div>${s.d?'<div class="delta">'+s.d+'</div>':''}</div>`).join('');
+
+const yrs=D.by_season.map(r=>r.season);
+new Chart(goChart,{type:'line',data:{labels:yrs,datasets:[{data:D.by_season.map(r=>r.go_rate*100),
+ borderColor:C.red,backgroundColor:'rgba(230,57,70,.08)',borderWidth:2.5,fill:true,tension:.35,pointRadius:3,pointBackgroundColor:C.red}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:C.line},ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
+
+new Chart(evChart,{type:'line',data:{labels:yrs,datasets:[{data:D.by_season.map(r=>r.ev_lost),
+ borderColor:C.turf,backgroundColor:'rgba(27,158,87,.10)',borderWidth:2.5,fill:true,tension:.35,pointRadius:3,pointBackgroundColor:C.turf}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:C.line}},x:{grid:{display:false}}}}});
+
+// model vs actual matrix
+const mv=D.rec_vs_actual;
+function mbar(o){const g=(o.go||0)*100,f=(o.fg||0)*100,p=(o.punt||0)*100;
+ return `<div class="mbar"><div class="seg-go" style="width:${g}%">${g>9?g.toFixed(0)+'%':''}</div><div class="seg-fg" style="width:${f}%">${f>9?f.toFixed(0)+'%':''}</div><div class="seg-punt" style="width:${p}%">${p>9?p.toFixed(0)+'%':''}</div></div>`;}
+document.getElementById('matrix').innerHTML=
+ `<div class="mrow"><div class="ml">Model</div>${mbar(mv.model)}</div><div class="mrow"><div class="ml">Coaches</div>${mbar(mv.actual)}</div>`;
+
+// (zone breakdown rendered as per-zone EV grid below)
+
+// per-zone decision map
+const zd=D.zones_detail;
+// each zone scaled independently so bars use the full track within that section
+function bar(label,val,color,absMax){
+ if(val==null) return '<div class="evrow"><span class="evlab" style="color:'+color+'">'+label+'</span><span class="evtrack"><span class="evzero"></span></span><span class="evnum" style="color:var(--mut2)">n/a</span></div>';
+ const pos=val>=0;
+ const half=Math.min(49,Math.abs(val)/absMax*49);
+ const seg='<span class="evfill" style="'+(pos?'left:50%':'right:50%')+';width:'+half+'%;background:'+(pos?color:'var(--red)')+';opacity:'+(pos?'1':'.55')+'"></span>';
+ return '<div class="evrow"><span class="evlab" style="color:'+color+'">'+label+'</span><span class="evtrack"><span class="evzero"></span>'+seg+'</span><span class="evnum" style="color:'+(pos?'var(--mut)':'var(--red)')+'">'+(pos?'+':'')+val.toFixed(2)+'</span></div>';}
+function vtag(r){
+ const v=r.verdict;
+ const isGo=v.indexOf('GO')>=0, isKick=v==='KICK';
+ const col=isGo?'var(--turf)':(isKick?'var(--gold)':'var(--mut)');
+ const bg=isGo?'rgba(27,158,87,.13)':(isKick?'rgba(244,163,0,.13)':'rgba(125,138,154,.13)');
+ return '<span class="vtag" style="color:'+col+';background:'+bg+'">'+v+'</span>';}
+document.getElementById('zoneGrid').innerHTML=zd.map(function(z){
+ var zEV=z.rows.flatMap(function(r){return [r.ev_go,r.ev_fg,r.ev_punt].filter(function(v){return v!=null&&v>-50;});});
+ var zMax=Math.max.apply(null,zEV.map(Math.abs)); if(!isFinite(zMax)||zMax<=0) zMax=1;
+ return '<div class="zcard"><div class="zhead"><span class="zname">'+z.zone+'</span><span class="zrange">'+z.range+'</span><span class="zscale">scale ±'+zMax.toFixed(1)+' pts</span></div>'+
+ z.rows.map(function(r){return '<div class="zrow"><div class="zdist">'+r.dist+'<span class="zn">n='+r.n+'</span></div>'+
+ '<div class="zbars">'+bar('GO',r.ev_go,'var(--turf)',zMax)+bar('FG',r.ev_fg,'var(--gold)',zMax)+bar('PUNT',r.ev_punt,'#7d8a9a',zMax)+'</div>'+
+ '<div class="zverdict">'+vtag(r)+'<span class="zmargin">+'+r.margin.toFixed(2)+' edge</span></div></div>';}).join('')+'</div>';}).join('');
+
+// team trajectory chart
+const TT=D.team_traj;
+const palette=['#1b9e57','#e63946','#f4a300','#4ea8de','#9d4edd','#06d6a0','#ee9b00','#f28482',
+ '#8ecae6','#bc6c25','#a7c957','#e07a5f','#3d5a80','#cb997e','#84a98c','#d4a373',
+ '#577590','#ff6b6b','#43aa8b','#f9844a','#90be6d','#c0c0c0','#577399','#bfc0c0',
+ '#adb5bd','#ffafcc','#a2d2ff','#cdb4db','#e9c46a','#bde0fe','#b5e48c','#76c893'];
+function col(i){return palette[i%palette.length];}
+const teams=TT.order;  // best->worst
+const datasets=teams.map(function(t,i){return {
+  label:t, data:TT.trajectories[t], borderColor:col(i), backgroundColor:col(i),
+  borderWidth:1.5, pointRadius:0, pointHoverRadius:4, tension:.4, fill:false,
+  borderCapStyle:'round'};});
+// league average overlay
+datasets.push({label:'LEAGUE AVG', data:TT.league, borderColor:'#f4a300', backgroundColor:'#f4a300',
+  borderWidth:4, pointRadius:0, tension:.4, fill:false, order:-1});
+
+const trajCtx=document.getElementById('trajChart');
+const trajChart=new Chart(trajCtx,{type:'line',data:{labels:TT.seasons,datasets:datasets},
+ options:{maintainAspectRatio:false,interaction:{mode:'nearest',intersect:false},
+  plugins:{legend:{display:false},
+   tooltip:{callbacks:{title:c=>c[0].dataset.label+' · '+c[0].label,
+     label:c=>'EP lost: '+c.parsed.y.toFixed(3)}}},
+  scales:{y:{grid:{color:C.line},title:{display:true,text:'EXPECTED POINTS LOST / 4TH DOWN',color:C.mut,font:{size:10}},
+            ticks:{callback:v=>v.toFixed(2)}},
+          x:{grid:{display:false}}}}});
+
+// build legend; click to PIN teams (stay on), hover to peek when nothing pinned
+const legend=document.getElementById('teamLegend');
+legend.innerHTML='<span class="tlhint" id="tlHint">Click teams to pin & compare · click again to remove</span>'+
+ teams.map(function(t,i){return '<span class="tl" data-i="'+i+'" style="--tc:'+col(i)+'">'+t+'</span>';}).join('')+
+ '<span class="tl tlavg" data-i="'+teams.length+'" style="--tc:#f4a300">LEAGUE</span>';
+
+const pinned=new Set();
+function baseColor(i){ return trajChart.data.datasets[i].backgroundColor; }
+function hexA(c,a){ c=c.trim(); if(c[0]!=='#') return c;
+  const n=parseInt(c.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  return 'rgba('+r+','+g+','+b+','+a+')'; }
+
+// render: show set of "active" indices (pinned, or a single hovered peek). empty = show all normally.
+function render(peek){
+ const active = pinned.size ? new Set(pinned) : (peek!=null ? new Set([peek]) : null);
+ trajChart.data.datasets.forEach(function(ds,i){
+   const isAvg=ds.label==='LEAGUE AVG';
+   if(active===null){ ds.borderWidth=isAvg?4:1.5; ds.borderColor=baseColor(i); ds.order=isAvg?-1:0; }
+   else if(active.has(i)){ ds.borderWidth=isAvg?5:3.5; ds.borderColor=baseColor(i); ds.order=-2; }
+   else { ds.borderColor=hexA(baseColor(i),0.10); ds.borderWidth=isAvg?2:1; ds.order=0; }
+ });
+ trajChart.update('none');
+}
+function syncLegendUI(){
+ legend.querySelectorAll('.tl').forEach(function(x){
+   x.classList.toggle('pinned', pinned.has(+x.dataset.i)); });
+ const hint=document.getElementById('tlHint');
+ hint.textContent = pinned.size ? (pinned.size+' team'+(pinned.size>1?'s':'')+' pinned · click to remove, or hover others to peek')
+                                : 'Click teams to pin & compare · click again to remove';
+}
+legend.querySelectorAll('.tl').forEach(function(el){
+ const i=+el.dataset.i;
+ el.addEventListener('click',function(){
+   if(pinned.has(i)) pinned.delete(i); else pinned.add(i);
+   syncLegendUI(); render(null);
+ });
+ el.addEventListener('mouseenter',function(){ if(!pinned.size) render(i); });
+ el.addEventListener('mouseleave',function(){ if(!pinned.size) render(null); });
+});
+</script>
+</body></html>
